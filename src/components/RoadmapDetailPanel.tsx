@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { RoadmapItem } from '../data/roadmap'
+import { useLanguage } from '../i18n/LanguageContext'
 import './RoadmapDetailPanel.css'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -11,6 +12,7 @@ export function RoadmapDetailPanel({
   item: RoadmapItem | null
   onClose: () => void
 }) {
+  const { strings } = useLanguage()
   const closeRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLElement>(null)
 
@@ -73,7 +75,7 @@ export function RoadmapDetailPanel({
           ref={closeRef}
           type="button"
           className="detail-close"
-          aria-label="Close"
+          aria-label={strings.close}
           onClick={onClose}
         >
           ×
@@ -96,7 +98,7 @@ export function RoadmapDetailPanel({
         ))}
         {item.links && (
           <section className="detail-block">
-            <h3>Links</h3>
+            <h3>{strings.links}</h3>
             <ul className="detail-links">
               {item.links.map((link) => (
                 <li key={link.url}>

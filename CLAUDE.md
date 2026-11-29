@@ -9,7 +9,7 @@ Deployed as a static site to GitHub Pages at https://andy23512.github.io/atlas/.
 ## Tech stack
 
 - React 19 + TypeScript, built with Vite 8
-- No state library — the only state is which roadmap item is open in the detail panel, held with `useState` in `App.tsx`
+- No state library — the only state is which roadmap item is open in the detail panel (`useState` in `App.tsx`) and the UI language (a small React context in `src/i18n/`; no i18n library)
 - Plain CSS per component (no Tailwind/UI framework), using `light-dark()` for automatic light/dark theming
 - Linting: `oxlint`
 - Testing: `vitest` with `jsdom` and Testing Library
@@ -27,11 +27,13 @@ CI (`.github/workflows/ci.yml`) runs lint, test, and build on every push to `mai
 
 ## Structure
 
-- `src/data/roadmap.ts` — all roadmap content: an array of `RoadmapSection`, each with `RoadmapItem`s (title, description, optional `note` e.g. a suggested WPM range, optional external `links`, optional `details` blocks for the side panel). Items with `details` are clickable and open the panel; items without it are plain cards. Edit this file to add/reorder roadmap content; components are generic renderers.
+- `src/data/roadmap.en.ts`, `roadmap.zh-TW.ts`, `roadmap.jp.ts` — all roadmap content, one file per language, each an array of `RoadmapSection` with `RoadmapItem`s (title, description, optional `note` e.g. a suggested WPM range, optional external `links`, optional `details` blocks for the side panel). Items with `details` are clickable and open the panel; items without it are plain cards. The three files must keep the same structure and the same link addresses (`test/i18n.test.tsx` checks this); only the blog links differ, pointing at the `blog`, `blog-zh-tw` or `blog-ja` edition. Edit all three when adding/reordering content; components are generic renderers.
+- `src/data/roadmap.types.ts` — the `Roadmap*` types; `src/data/roadmap.ts` re-exports them and exposes `roadmaps` (by language) and `roadmap` (English)
+- `src/i18n/` — `languages.ts` (supported languages, browser-language detection, storage key), `strings.ts` (UI text and page title/description per language), `LanguageContext.ts` (context and `useLanguage`), `LanguageProvider.tsx` (reads the saved or detected language, saves the choice in `localStorage`, updates `<html lang>`, the title and the meta tags). The UI code for Japanese is `jp`, matching the other projects, while `<html lang>` uses `ja`. Without a provider, components fall back to English.
 - `src/components/RoadmapSection.tsx` / `.css` — renders one numbered section with its connecting timeline dot/line
 - `src/components/RoadmapItem.tsx` / `.css` — renders one card within a section (title, note, description, link pills)
 - `src/components/RoadmapDetailPanel.tsx` / `.css` — modal side panel for an item's `details` and `links`. Closes on Escape or overlay click, traps Tab focus, locks body scroll while open, and returns focus to the opener on close
-- `src/App.tsx` — maps `roadmap` to `RoadmapSection`s and owns the selected-item state
+- `src/App.tsx` — maps the current language's roadmap to `RoadmapSection`s, owns the selected-item state and renders the language `<select>`
 
 ## Notable/non-obvious points
 

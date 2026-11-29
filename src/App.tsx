@@ -1,22 +1,37 @@
 import { useCallback, useState } from 'react'
-import { roadmap } from './data/roadmap'
 import type { RoadmapItem } from './data/roadmap'
+import { LANGUAGES, isLanguage } from './i18n/languages'
+import { useLanguage } from './i18n/LanguageContext'
 import { RoadmapSection } from './components/RoadmapSection'
 import { RoadmapDetailPanel } from './components/RoadmapDetailPanel'
 import './App.css'
 
 function App() {
+  const { language, setLanguage, strings, roadmap } = useLanguage()
   const [selected, setSelected] = useState<RoadmapItem | null>(null)
   const closePanel = useCallback(() => setSelected(null), [])
 
   return (
     <div className="app-root">
       <header className="app-header">
-        <h1>Atlas</h1>
-        <p className="app-subtitle">
-          An unofficial learning roadmap for CharaChorder 3D input devices — from
-          before you have a device through chorded entry and beyond.
-        </p>
+        <div className="app-title-row">
+          <h1>Atlas</h1>
+          <select
+            className="app-language"
+            aria-label={strings.language}
+            value={language}
+            onChange={(e) => {
+              if (isLanguage(e.target.value)) setLanguage(e.target.value)
+            }}
+          >
+            {LANGUAGES.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <p className="app-subtitle">{strings.subtitle}</p>
       </header>
       <main className="app-roadmap">
         {roadmap.map((section) => (
@@ -33,7 +48,7 @@ function App() {
           target="_blank"
           rel="noopener"
         >
-          Source on GitHub
+          {strings.sourceOnGitHub}
         </a>
       </footer>
       <RoadmapDetailPanel item={selected} onClose={closePanel} />
