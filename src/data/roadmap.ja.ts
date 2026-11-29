@@ -1,6 +1,6 @@
 import type { RoadmapSection } from "./roadmap.types";
 
-export const roadmapJp: RoadmapSection[] = [
+export const roadmapJa: RoadmapSection[] = [
   {
     title: "1. デバイスが届く前に",
     description:

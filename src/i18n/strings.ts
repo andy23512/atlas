@@ -35,7 +35,7 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     links: '連結',
     language: '語言',
   },
-  jp: {
+  ja: {
     pageTitle: 'Atlas · CharaChorder 学習ロードマップ',
     pageDescription:
       'Atlas · CharaChorder 3D 入力デバイスの非公式の学習ロードマップ。デバイスが手元に届く前から、和音入力、さらにその先までを案内します。',

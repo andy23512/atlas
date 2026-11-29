@@ -2,10 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { roadmaps } from '../data/roadmap'
 import {
-  HTML_LANG,
   STORAGE_KEY,
   detectLanguage,
-  isLanguage,
+  parseStoredLanguage,
 } from './languages'
 import type { Language } from './languages'
 import { LanguageContext } from './LanguageContext'
@@ -14,7 +13,7 @@ import { UI_STRINGS } from './strings'
 function readStoredLanguage(): Language | null {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    return isLanguage(stored) ? stored : null
+    return parseStoredLanguage(stored)
   } catch {
     // Storage can be blocked (private mode, strict cookie settings).
     return null
@@ -43,7 +42,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const strings = UI_STRINGS[language]
-    document.documentElement.lang = HTML_LANG[language]
+    document.documentElement.lang = language
     document.title = strings.pageTitle
     setMeta('meta[name="description"]', strings.pageDescription)
     setMeta('meta[property="og:title"]', strings.pageTitle)

@@ -1,6 +1,6 @@
 import type { Language } from '../i18n/languages'
 import { roadmapEn } from './roadmap.en'
-import { roadmapJp } from './roadmap.jp'
+import { roadmapJa } from './roadmap.ja'
 import { roadmapZhTw } from './roadmap.zh-TW'
 import type { RoadmapSection } from './roadmap.types'
 
@@ -15,7 +15,7 @@ export type {
 export const roadmaps: Record<Language, RoadmapSection[]> = {
   en: roadmapEn,
   'zh-TW': roadmapZhTw,
-  jp: roadmapJp,
+  ja: roadmapJa,
 }
 
 /** The English roadmap, which is also the fallback language. */

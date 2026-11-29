@@ -46,7 +46,7 @@ describe('translated roadmaps', () => {
     const base: Record<Language, string> = {
       en: 'https://andy23512.github.io/blog/',
       'zh-TW': 'https://andy23512.github.io/blog-zh-tw/',
-      jp: 'https://andy23512.github.io/blog-ja/',
+      ja: 'https://andy23512.github.io/blog-ja/',
     }
     for (const language of languages) {
       const blogUrls = roadmaps[language]
@@ -77,12 +77,12 @@ describe('translated roadmaps', () => {
 
 describe('detectLanguage', () => {
   it('maps browser languages to supported ones, using the first that is recognised', () => {
-    expect(detectLanguage(['ja-JP'])).toBe('jp')
-    expect(detectLanguage(['ja'])).toBe('jp')
+    expect(detectLanguage(['ja-JP'])).toBe('ja')
+    expect(detectLanguage(['ja'])).toBe('ja')
     expect(detectLanguage(['zh-TW'])).toBe('zh-TW')
     expect(detectLanguage(['zh-Hant-HK'])).toBe('zh-TW')
     expect(detectLanguage(['en-US', 'ja'])).toBe('en')
-    expect(detectLanguage(['fr-FR', 'ja'])).toBe('jp')
+    expect(detectLanguage(['fr-FR', 'ja'])).toBe('ja')
   })
 
   it('uses English for Simplified Chinese and for anything unsupported', () => {
@@ -120,7 +120,7 @@ describe('language switching in the app', () => {
       fireEvent.change(screen.getByRole('combobox'), { target: { value: language } })
       expect(localStorage.getItem(STORAGE_KEY)).toBe(language)
       expect(document.title).toBe(UI_STRINGS[language].pageTitle)
-      expect(document.documentElement.lang).toBe(language === 'jp' ? 'ja' : language)
+      expect(document.documentElement.lang).toBe(language)
       expect(container.querySelector('.app-subtitle')!.textContent).toBe(UI_STRINGS[language].subtitle)
       expect([...container.querySelectorAll('.roadmap-section h2')].map((h) => h.textContent)).toEqual(
         roadmaps[language].map((s) => s.title),
@@ -131,12 +131,12 @@ describe('language switching in the app', () => {
 
   it('translates the detail panel too', () => {
     renderApp()
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'jp' } })
-    const item = roadmaps.jp.flatMap((s) => s.items).find((i) => i.details?.length && i.links?.length)!
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'ja' } })
+    const item = roadmaps.ja.flatMap((s) => s.items).find((i) => i.details?.length && i.links?.length)!
     fireEvent.click(screen.getByRole('button', { name: item.title }))
     const dialog = screen.getByRole('dialog', { name: item.title })
-    expect(dialog.textContent).toContain(UI_STRINGS.jp.links)
-    expect(screen.getByRole('button', { name: UI_STRINGS.jp.close })).toBeTruthy()
+    expect(dialog.textContent).toContain(UI_STRINGS.ja.links)
+    expect(screen.getByRole('button', { name: UI_STRINGS.ja.close })).toBeTruthy()
   })
 
   it('uses the language saved on an earlier visit', () => {
@@ -144,6 +144,13 @@ describe('language switching in the app', () => {
     renderApp()
     expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('zh-TW')
     expect(document.title).toBe(UI_STRINGS['zh-TW'].pageTitle)
+  })
+
+  it('reads Japanese saved as "jp" (the old code) as "ja"', () => {
+    localStorage.setItem(STORAGE_KEY, 'jp')
+    renderApp()
+    expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('ja')
+    expect(document.documentElement.lang).toBe('ja')
   })
 
   it('ignores a saved value that is not a supported language', () => {
